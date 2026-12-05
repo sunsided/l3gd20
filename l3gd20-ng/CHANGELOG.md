@@ -7,8 +7,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
-## [0.3.0](https://github.com/sunsided/l3gd20/compare/v0.2.0...v0.3.0) - 2026-12-05
-
 ### Added
 
 - Async driver `asynch::L3GD20SPI` on `embedded-hal-async`, behind the new `async` feature. It
