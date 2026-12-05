@@ -1,6 +1,6 @@
 [package]
 name = "l3gd20-registers"
-version = "0.3.0"
+version = "0.3.1"
 description = "A typed map of the STMicroelectronics L3GD20 Gyroscope registers"
 categories = ["embedded", "hardware-support", "no-std", "science::robotics"]
 keywords = ["embedded-hal", "l3gd20", "mems", "i2c", "registers"]
