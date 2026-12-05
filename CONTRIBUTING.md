@@ -91,7 +91,8 @@ to `feature/*` before anyone works on them.
   with a period. Then add a blank line and a body that explains *why*. The `commit-msg` hook
   checks the subject.
 - The subject verb does not set the version bump. release-plz finds API breaks with
-  cargo-semver-checks; for a behavior change it cannot see, write a `BREAKING CHANGE:` line in
+  cargo-semver-checks; for a behavior change it cannot see, write a `Breaking:`
+  line (or `BREAKING CHANGE:`) in
   the body.
 - A PR merges with a merge commit, or as a squash. A squash uses the PR title and
   description. Write both with care. GitHub deletes the head branch after the merge.
