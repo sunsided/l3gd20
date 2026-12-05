@@ -78,8 +78,9 @@ This repository uses **GitHub Flow**:
 
 Do not use other prefixes (`fix/`, `chore/`, `deps/`, ...). `task lint:branch`, the pre-push
 hook and CI check the branch name. Bot branches (`release/*` from release-plz,
-`dependabot/*`) are the only exceptions. Rename Copilot's `copilot/*` branches to
-`feature/*` before anyone works on them.
+`dependabot/*`) and `hotfix/*` (an urgent fix released on its own; GitVersion builds it as a
+pre-release, like `release/*`) are the only exceptions. Rename Copilot's `copilot/*` branches
+to `feature/*` before anyone works on them.
 
 ## Commits and pull requests
 
