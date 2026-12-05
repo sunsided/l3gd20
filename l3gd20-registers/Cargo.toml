@@ -1,0 +1,27 @@
+[package]
+name = "l3gd20-registers"
+version = "0.3.0"
+description = "A typed map of the STMicroelectronics L3GD20 Gyroscope registers"
+categories = ["embedded", "hardware-support", "no-std", "science::robotics"]
+keywords = ["embedded-hal", "l3gd20", "mems", "i2c", "registers"]
+readme = "README.md"
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+defmt = ["dep:defmt"]
+
+[dependencies]
+bitfield-struct.workspace = true
+defmt = { workspace = true, optional = true }
+hardware-registers.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
