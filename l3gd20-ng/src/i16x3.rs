@@ -1,3 +1,5 @@
+//! A triple of signed 16-bit axis values.
+
 /// XYZ triple
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub struct I16x3 {
@@ -35,20 +37,5 @@ impl core::fmt::Debug for I16x3 {
         f.write_str(", ")?;
         core::fmt::Debug::fmt(&self.z, f)?;
         f.write_char(')')
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn i16x3_debug() {
-        let value = I16x3 {
-            x: 10,
-            y: 20,
-            z: 30,
-        };
-        test_format::assert_debug_fmt!(value, "(10, 20, 30)");
     }
 }

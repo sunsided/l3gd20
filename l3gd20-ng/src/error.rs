@@ -1,3 +1,5 @@
+//! The driver error type.
+
 use core::convert::Infallible;
 use l3gd20_registers::InvalidFifoMode;
 

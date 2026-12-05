@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Async driver `asynch::L3GD20SPI` on `embedded-hal-async`, behind the new `async` feature. It
+  has the same methods as the blocking driver; one macro generates both.
+- `L3GD20SPI` implements `Debug`.
+
+### Changed
+
+- [**breaking**] Rename `SensorData` to `Sample` and `Reading<T>` to `ChannelValue<T>`, following
+  the drivers glossary: a sample is all channels at one instant, a channel value is one channel's
+  value with its freshness.
+- [**breaking**] Uses `l3gd20-registers` with `hardware-registers` 0.5.0 (the next breaking
+  `l3gd20-registers` release). Generic code that reads `REGISTER_ADDRESS` needs
+  `hardware_registers::Register` in scope.
+- Releases use release-plz instead of cargo-release; CI runs the pedantic and safety-critical
+  lint profile of the driver family.
+- The repository is a workspace with `l3gd20-registers` and the new, unpublished `l3gd20-sim`
+  behavioral model. The driver tests and the fuzz target run against that model.
+
 ## [0.2.0] - 2026-11-15
 
 [0.2.0]: https://github.com/sunsided/l3gd20/releases/tag/v0.2.0

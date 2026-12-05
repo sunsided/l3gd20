@@ -1,40 +1,38 @@
+//! Channel values that carry their freshness.
+
 use core::ops::{Deref, DerefMut};
 
-/// A sensor reading that captures the notion of recent and outdated information.
+/// The value of one channel (one axis) together with its freshness.
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Reading<T> {
-    /// The reading is stale.
+pub enum ChannelValue<T> {
+    /// The value is stale.
     Stale(T),
-    /// The reading is recent.
+    /// The value is recent.
     Fresh(T),
     /// New data was written before old data was read.
     Overrun(T),
 }
 
-impl<T> Deref for Reading<T> {
+impl<T> Deref for ChannelValue<T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
         match self {
-            Reading::Stale(x) => x,
-            Reading::Fresh(x) => x,
-            Reading::Overrun(x) => x,
+            ChannelValue::Stale(x) | ChannelValue::Fresh(x) | ChannelValue::Overrun(x) => x,
         }
     }
 }
 
-impl<T> DerefMut for Reading<T> {
+impl<T> DerefMut for ChannelValue<T> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         match self {
-            Reading::Stale(x) => x,
-            Reading::Fresh(x) => x,
-            Reading::Overrun(x) => x,
+            ChannelValue::Stale(x) | ChannelValue::Fresh(x) | ChannelValue::Overrun(x) => x,
         }
     }
 }
 
-impl<T> Reading<T> {
+impl<T> ChannelValue<T> {
     /// Maps a value.
     pub(crate) fn map(value: T, fresh: bool, overrun: bool) -> Self {
         if overrun {
@@ -46,19 +44,19 @@ impl<T> Reading<T> {
         }
     }
 
-    /// Creates a stale reading.
+    /// Creates a stale value.
     #[must_use]
     pub fn new_stale(value: T) -> Self {
         Self::Stale(value)
     }
 
-    /// Creates a fresh reading.
+    /// Creates a fresh value.
     #[must_use]
     pub fn new_fresh(value: T) -> Self {
         Self::Fresh(value)
     }
 
-    /// Creates a fresh reading.
+    /// Creates a fresh value.
     #[must_use]
     pub fn new_overrun(value: T) -> Self {
         Self::Overrun(value)
@@ -68,33 +66,31 @@ impl<T> Reading<T> {
     #[must_use]
     pub fn into_inner(self) -> T {
         match self {
-            Reading::Stale(x) => x,
-            Reading::Fresh(x) => x,
-            Reading::Overrun(x) => x,
+            ChannelValue::Stale(x) | ChannelValue::Fresh(x) | ChannelValue::Overrun(x) => x,
         }
     }
 
-    /// Indicates whether this is a stale reading.
+    /// Indicates whether this is a stale value.
     #[must_use]
     pub fn stale(&self) -> bool {
-        matches!(self, Reading::Stale(_))
+        matches!(self, ChannelValue::Stale(_))
     }
 
-    /// Indicates whether this is a fresh reading.
+    /// Indicates whether this is a fresh value.
     #[must_use]
     pub fn fresh(&self) -> bool {
-        matches!(self, Reading::Fresh(_))
+        matches!(self, ChannelValue::Fresh(_))
     }
 
-    /// Indicates whether this is a fresh or an overrun reading.
+    /// Indicates whether this is a fresh or an overrun value.
     #[must_use]
     pub fn fresh_or_overrun(&self) -> bool {
         self.fresh() || self.overrun()
     }
 
-    /// Indicates whether this is an overrun reading.
+    /// Indicates whether this is an overrun value.
     #[must_use]
     pub fn overrun(&self) -> bool {
-        matches!(self, Reading::Overrun(_))
+        matches!(self, ChannelValue::Overrun(_))
     }
 }
