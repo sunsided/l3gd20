@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0](https://github.com/sunsided/l3gd20/compare/l3gd20-registers-v0.3.0...l3gd20-registers-v0.4.0) - 2026-12-05
+
 ### Changed
 
 - [**breaking**] Migrated to `hardware-registers` 0.5.0. `REGISTER_ADDRESS` and `Backing` now live
