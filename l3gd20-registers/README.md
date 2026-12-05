@@ -42,17 +42,17 @@ Copyright © 2024–2026 Markus Mayer
 
 Triple licensed under your choice of either of:
 
-- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](https://github.com/sunsided/l3gd20-registers/blob/main/LICENSE-EUPL)
+- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](https://github.com/sunsided/l3gd20/blob/main/LICENSE-EUPL)
   or https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
-- Apache License, Version 2.0, ([LICENSE-APACHE](https://github.com/sunsided/l3gd20-registers/blob/main/LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-- MIT license ([LICENSE-MIT](https://github.com/sunsided/l3gd20-registers/blob/main/LICENSE-MIT) or http://opensource.org/licenses/MIT)
+- Apache License, Version 2.0, ([LICENSE-APACHE](https://github.com/sunsided/l3gd20/blob/main/LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
+- MIT license ([LICENSE-MIT](https://github.com/sunsided/l3gd20/blob/main/LICENSE-MIT) or http://opensource.org/licenses/MIT)
 
 This work includes parts of Jorge Aparicio's [l3gd20](https://github.com/japaric/l3gd20) crate,
 made available under MIT and Apache 2.0 licenses.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/sunsided/l3gd20-registers/blob/main/CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/sunsided/l3gd20/blob/main/CONTRIBUTING.md).
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion
 in this work by you shall be triple licensed as above, without any additional terms or
 conditions. We abide by the [Contributor Covenant](https://contributor-covenant.org) and ask
@@ -62,10 +62,10 @@ that you do as well.
 [crates-link]: https://crates.io/crates/l3gd20-registers
 [docs-image]: https://docs.rs/l3gd20-registers/badge.svg
 [docs-link]: https://docs.rs/l3gd20-registers/
-[build-image]: https://github.com/sunsided/l3gd20-registers/actions/workflows/ci.yml/badge.svg
-[build-link]: https://github.com/sunsided/l3gd20-registers/actions/workflows/ci.yml
-[codecov-image]: https://codecov.io/gh/sunsided/l3gd20-registers/graph/badge.svg
-[codecov-link]: https://codecov.io/gh/sunsided/l3gd20-registers
+[build-image]: https://github.com/sunsided/l3gd20/actions/workflows/ci.yml/badge.svg
+[build-link]: https://github.com/sunsided/l3gd20/actions/workflows/ci.yml
+[codecov-image]: https://codecov.io/gh/sunsided/l3gd20/graph/badge.svg
+[codecov-link]: https://codecov.io/gh/sunsided/l3gd20
 [safety-image]: https://img.shields.io/badge/unsafe-forbidden-success.svg
 [safety-link]: https://github.com/rust-secure-code/safety-dance/
 [msrv-image]: https://img.shields.io/crates/msrv/l3gd20-registers

@@ -15,6 +15,9 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `FifoMode::try_from_bits` and `InvalidFifoMode::mode` are `#[must_use]`.
 - Releases use release-plz instead of cargo-release; CI runs the pedantic and
   safety-critical lint profile of the driver family.
+- Moved into the [`l3gd20`](https://github.com/sunsided/l3gd20) repository, next to the
+  `l3gd20-ng` driver. New releases are tagged `l3gd20-registers-vX.Y.Z` there; the earlier
+  `vX.Y.Z` tags below stay in the archived `l3gd20-registers` repository.
 
 ## [0.3.0] - 2026-11-15
 
