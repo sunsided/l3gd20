@@ -1,94 +1,93 @@
----
-name: Release
+# Publishes l3gd20-registers when release-plz pushes its vX.Y.Z tag.
+# Runs in the `crates-io` environment, which only allows v*.*.* tags.
+# crates.io trusted publishing is bound to this file name and environment: do not rename either.
+# (The other driver repositories call this file publish-crates-io.yml; this repository keeps the
+# name that its crates.io trusted publisher already names.)
+name: Publish
 
 on:
   push:
     tags:
-      - 'v*'
+      # SemVer 2.0 releases and pre-releases (v1.2.0, v1.2.0-rc.1).
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
 
 permissions: {}
 
 jobs:
-  publish:
-    name: Publish to crates.io
+  verify:
+    name: verify tagged commit
     runs-on: ubuntu-latest
-    environment: crates-io
-    outputs:
-      notes: ${{ steps.notes.outputs.notes }}
     permissions:
       contents: read
-      id-token: write # OIDC token exchange for crates.io trusted publishing
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-      - name: Check tag matches crate version
-        run: |
-          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "l3gd20-registers") | .version')"
-          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match crate version ${version}"
-            exit 1
-          fi
-      - name: Extract release notes from CHANGELOG.md
-        id: notes
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          # Section between "## [<version>]" and the next "## [" heading, minus its link line.
-          awk -v v="${version}" '
-            index($0, "## [" v "]") == 1 { f = 1; next }
-            f && /^## \[/ { exit }
-            f && index($0, "[" v "]:") != 1 { print }
-          ' CHANGELOG.md | sed -e '/./,$!d' > "${RUNNER_TEMP}/release-notes.md"
-          if [ ! -s "${RUNNER_TEMP}/release-notes.md" ]; then
-            echo "::error::No CHANGELOG.md section for ${version}"
-            exit 1
-          fi
-          {
-            echo "notes<<RELEASE_NOTES_EOF"
-            cat "${RUNNER_TEMP}/release-notes.md"
-            echo "RELEASE_NOTES_EOF"
-          } >> "${GITHUB_OUTPUT}"
-      # rust.yml does not run on tags; crates.io versions are immutable.
-      - name: Run tests
-        run: cargo test --all-features
-      # crates.io rejects a version twice, so a full re-run fails here. After a failed
-      # github-release job, use "Re-run failed jobs": it keeps this job's notes output.
-      # If the Publish step fails after the upload went through, create the release by hand,
-      # adding --prerelease for a hyphenated tag:
-      # gh release create vX.Y.Z --verify-tag --title X.Y.Z --notes-file <the CHANGELOG section>
-      - name: Authenticate with crates.io
-        id: auth
-        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      - name: Publish
-        run: cargo publish
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+          components: clippy
+      - uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
+        with:
+          tool: cargo-nextest
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo nextest run --workspace --all-features --locked
+      # Remove for binary-only crates (no library target, no doctests).
+      - run: cargo test --workspace --all-features --doc --locked
 
-  github-release:
-    name: Create GitHub Release
-    needs: publish
+  crates-io:
+    name: publish to crates.io
+    needs: verify
     runs-on: ubuntu-latest
+    environment:
+      name: crates-io
+      url: https://crates.io/crates/${{ steps.crate.outputs.name }}
     permissions:
-      contents: write # create the release; no third-party actions run in this job
+      contents: read
+      id-token: write
     steps:
-      - name: Create GitHub Release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+      - name: Resolve crate and version from the tag
+        id: crate
         run: |
-          # Idempotent, so a re-run after a failed release step does not need a new publish.
-          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
-            echo "Release ${GITHUB_REF_NAME} already exists"
-            exit 0
+          # One published crate, tagged vX.Y.Z.
+          case "$GITHUB_REF_NAME" in
+            v[0-9]*) name="l3gd20-registers"; version="${GITHUB_REF_NAME#v}" ;;
+            *) echo "::error::unexpected tag $GITHUB_REF_NAME"; exit 1 ;;
+          esac
+          actual="$(cargo metadata --no-deps --format-version 1 \
+            | jq -r --arg n "$name" '.packages[] | select(.name == $n) | .version')"
+          if [ "$actual" != "$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match $name $actual"
+            exit 1
           fi
-          prerelease=()
-          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
-            prerelease=(--prerelease)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Skip versions that are already on crates.io
+        id: check
+        # The first release of a crate is published by hand, and re-runs must be harmless.
+        run: |
+          status="$(curl -s -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY publish workflow" \
+            "https://crates.io/api/v1/crates/$CRATE/$VERSION")"
+          if [ "$status" = 200 ]; then
+            echo "::notice::$CRATE $VERSION is already on crates.io; nothing to publish"
+            echo "published=true" >> "$GITHUB_OUTPUT"
           fi
-          printf '%s\n' "${NOTES}" > "${RUNNER_TEMP}/release-notes.md"
-          gh release create "${GITHUB_REF_NAME}" --verify-tag "${prerelease[@]}" \
-            --title "${GITHUB_REF_NAME#v}" --notes-file "${RUNNER_TEMP}/release-notes.md"
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NOTES: ${{ needs.publish.outputs.notes }}
+          CRATE: ${{ steps.crate.outputs.name }}
+          VERSION: ${{ steps.crate.outputs.version }}
+      - if: steps.check.outputs.published != 'true'
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      - name: Publish
+        if: steps.check.outputs.published != 'true'
+        run: cargo publish -p "$CRATE" --locked
+        env:
+          CRATE: ${{ steps.crate.outputs.name }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
