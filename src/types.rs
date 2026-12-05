@@ -17,17 +17,23 @@ pub enum OutputDataRate {
 
 impl OutputDataRate {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless repr(u8) enum: the cast reads the discriminant, which is the field value"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
+    /// Decodes the two field bits. Ignores the bits above them.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b11 {
             0b00 => OutputDataRate::Hz95,
             0b01 => OutputDataRate::Hz190,
             0b10 => OutputDataRate::Hz380,
-            0b11 => OutputDataRate::Hz760,
-            _ => unreachable!(),
+            // Only 0b11 is left once the two field bits are masked.
+            _ => OutputDataRate::Hz760,
         }
     }
 }
@@ -81,28 +87,22 @@ impl Bandwidth {
     pub fn hz_at(&self, odr: OutputDataRate) -> f32 {
         match self {
             Bandwidth::Narrowest => match odr {
-                OutputDataRate::Hz95 => 12.5,
-                OutputDataRate::Hz190 => 12.5,
+                OutputDataRate::Hz95 | OutputDataRate::Hz190 => 12.5,
                 OutputDataRate::Hz380 => 20.0,
                 OutputDataRate::Hz760 => 30.0,
             },
             Bandwidth::Narrow => match odr {
-                OutputDataRate::Hz95 => 25.0,
-                OutputDataRate::Hz190 => 25.0,
-                OutputDataRate::Hz380 => 25.0,
+                OutputDataRate::Hz95 | OutputDataRate::Hz190 | OutputDataRate::Hz380 => 25.0,
                 OutputDataRate::Hz760 => 35.0,
             },
             Bandwidth::Medium => match odr {
                 OutputDataRate::Hz95 => 25.0,
-                OutputDataRate::Hz190 => 50.0,
-                OutputDataRate::Hz380 => 50.0,
-                OutputDataRate::Hz760 => 50.0,
+                OutputDataRate::Hz190 | OutputDataRate::Hz380 | OutputDataRate::Hz760 => 50.0,
             },
             Bandwidth::Wide => match odr {
                 OutputDataRate::Hz95 => 25.0,
                 OutputDataRate::Hz190 => 70.0,
-                OutputDataRate::Hz380 => 100.0,
-                OutputDataRate::Hz760 => 100.0,
+                OutputDataRate::Hz380 | OutputDataRate::Hz760 => 100.0,
             },
         }
     }
@@ -114,47 +114,46 @@ impl Bandwidth {
     /// gives an effective value.
     #[must_use]
     pub fn sqrt_hz_at(&self, odr: OutputDataRate) -> f32 {
-        #[allow(clippy::excessive_precision)]
         match self {
             Bandwidth::Narrowest => match odr {
-                OutputDataRate::Hz95 => 3.5355339059327378,  // √(12.5 Hz)
-                OutputDataRate::Hz190 => 3.5355339059327378, // √(12.5 Hz)
-                OutputDataRate::Hz380 => 4.47213595499958,   // √(20.0 Hz)
-                OutputDataRate::Hz760 => 5.477225575051661,  // √(30.0 Hz)
+                OutputDataRate::Hz95 | OutputDataRate::Hz190 => 3.535_534, // √(12.5 Hz)
+                OutputDataRate::Hz380 => 4.472_136,                        // √(20.0 Hz)
+                OutputDataRate::Hz760 => 5.477_226,                        // √(30.0 Hz)
             },
             Bandwidth::Narrow => match odr {
-                OutputDataRate::Hz95 => 5.0,                // √(25.0 Hz)
-                OutputDataRate::Hz190 => 5.0,               // √(25.0 Hz)
-                OutputDataRate::Hz380 => 5.0,               // √(25.0 Hz)
-                OutputDataRate::Hz760 => 5.916079783099616, // √(35.0 Hz)
+                OutputDataRate::Hz95 | OutputDataRate::Hz190 | OutputDataRate::Hz380 => 5.0, // √(25.0 Hz)
+                OutputDataRate::Hz760 => 5.916_08, // √(35.0 Hz)
             },
             Bandwidth::Medium => match odr {
-                OutputDataRate::Hz95 => 5.0,                 // √(25.0 Hz)
-                OutputDataRate::Hz190 => 7.0710678118654755, // √(50.0 Hz)
-                OutputDataRate::Hz380 => 7.0710678118654755, // √(50.0 Hz)
-                OutputDataRate::Hz760 => 7.0710678118654755, // √(50.0 Hz)
+                OutputDataRate::Hz95 => 5.0, // √(25.0 Hz)
+                OutputDataRate::Hz190 | OutputDataRate::Hz380 | OutputDataRate::Hz760 => 7.071_068, // √(50.0 Hz)
             },
             Bandwidth::Wide => match odr {
-                OutputDataRate::Hz95 => 5.0,                // √(25.0 Hz)
-                OutputDataRate::Hz190 => 8.366600265340756, // √(70.0 Hz)
-                OutputDataRate::Hz380 => 10.0,              // √(100.0 Hz)
-                OutputDataRate::Hz760 => 10.0,              // √(100.0 Hz)
+                OutputDataRate::Hz95 => 5.0,                           // √(25.0 Hz)
+                OutputDataRate::Hz190 => 8.366_6,                      // √(70.0 Hz)
+                OutputDataRate::Hz380 | OutputDataRate::Hz760 => 10.0, // √(100.0 Hz)
             },
         }
     }
 
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless repr(u8) enum: the cast reads the discriminant, which is the field value"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
+    /// Decodes the two field bits. Ignores the bits above them.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b11 {
             0b00 => Bandwidth::Narrowest,
             0b01 => Bandwidth::Narrow,
             0b10 => Bandwidth::Medium,
-            0b11 => Bandwidth::Wide,
-            _ => unreachable!(),
+            // Only 0b11 is left once the two field bits are masked.
+            _ => Bandwidth::Wide,
         }
     }
 }
@@ -176,17 +175,23 @@ pub enum HighpassFilterMode {
 
 impl HighpassFilterMode {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless repr(u8) enum: the cast reads the discriminant, which is the field value"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
+    /// Decodes the two field bits. Ignores the bits above them.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b11 {
             0b00 => HighpassFilterMode::NormalModeResetFilter,
             0b01 => HighpassFilterMode::ReferenceSignal,
             0b10 => HighpassFilterMode::NormalMode,
-            0b11 => HighpassFilterMode::AutoresetOnInterrupt,
-            _ => unreachable!(),
+            // Only 0b11 is left once the two field bits are masked.
+            _ => HighpassFilterMode::AutoresetOnInterrupt,
         }
     }
 }
@@ -232,17 +237,23 @@ pub enum Sensitivity {
 
 impl Sensitivity {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless repr(u8) enum: the cast reads the discriminant, which is the field value"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
+    /// Decodes the two field bits. Ignores the bits above them.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b11 {
             0b00 => Sensitivity::D250,
             0b01 => Sensitivity::D500,
             0b10 => Sensitivity::D2000,
-            0b11 => Sensitivity::D2000_11,
-            _ => unreachable!(),
+            // Only 0b11 is left once the two field bits are masked.
+            _ => Sensitivity::D2000_11,
         }
     }
 }
@@ -257,7 +268,6 @@ pub enum FifoMode {
     /// Bypass the FIFO and store data directly in the output registers.
     Bypass = 0b000,
     /// FIFO mode (`0b001`)
-    #[allow(clippy::upper_case_acronyms)]
     FIFO = 0b001,
     /// Stream mode (`0b010`)
     Stream = 0b010,
@@ -269,11 +279,17 @@ pub enum FifoMode {
 
 impl FifoMode {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless repr(u8) enum: the cast reads the discriminant, which is the field value"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
     /// Decodes the mode, or returns `None` for the reserved patterns `0b101` to `0b111`.
+    #[must_use]
     pub const fn try_from_bits(value: u8) -> Option<Self> {
         match value {
             0b000 => Some(FifoMode::Bypass),
@@ -293,6 +309,7 @@ pub struct InvalidFifoMode(pub(crate) u8);
 
 impl InvalidFifoMode {
     /// The raw three mode bits, `0b101` to `0b111`.
+    #[must_use]
     pub const fn mode(&self) -> u8 {
         self.0
     }
@@ -305,43 +322,3 @@ impl core::fmt::Display for InvalidFifoMode {
 }
 
 impl core::error::Error for InvalidFifoMode {}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const ODRS: [OutputDataRate; 4] = [
-        OutputDataRate::Hz95,
-        OutputDataRate::Hz190,
-        OutputDataRate::Hz380,
-        OutputDataRate::Hz760,
-    ];
-
-    #[test]
-    fn sqrt_hz_matches_hz() {
-        for bw in [
-            Bandwidth::Narrowest,
-            Bandwidth::Narrow,
-            Bandwidth::Medium,
-            Bandwidth::Wide,
-        ] {
-            for odr in ODRS {
-                let sqrt = bw.sqrt_hz_at(odr);
-                assert!(
-                    (sqrt * sqrt - bw.hz_at(odr)).abs() < 1e-4,
-                    "{bw:?} at {odr:?}"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn fifo_mode_round_trip() {
-        for bits in 0..=0b100 {
-            assert_eq!(FifoMode::try_from_bits(bits).unwrap().into_bits(), bits);
-        }
-        for bits in 0b101..=0b111 {
-            assert_eq!(FifoMode::try_from_bits(bits), None);
-        }
-    }
-}

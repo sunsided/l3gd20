@@ -10,12 +10,8 @@
 //! - On SPI, the first byte holds the read bit ([`SPI_READ`]), the auto-increment bit
 //!   ([`SPI_AUTO_INCREMENT`]) and the register address.
 
-#![deny(missing_docs)]
-#![deny(warnings)]
 #![no_std]
 #![forbid(unsafe_code)]
-// bitfield-struct generates `with_*_checked` setters that return `Result<_, ()>`.
-#![allow(clippy::result_unit_err)]
 // Enables the `doc_cfg` feature when the `docsrs` configuration attribute is defined.
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -39,6 +35,15 @@ macro_rules! register {
         impl $crate::Register for $type {}
         impl $crate::prelude::HardwareRegister<$crate::prelude::R1> for $type {}
 
+        impl hardware_registers::Register<$crate::prelude::RegisterAddress8, $crate::prelude::R1>
+            for $type
+        {
+            type Backing = u8;
+
+            const REGISTER_ADDRESS: $crate::prelude::RegisterAddress8 =
+                $crate::prelude::RegisterAddress8::new(($addr).addr());
+        }
+
         impl
             $crate::prelude::I2CRegister<
                 $crate::prelude::DeviceAddress7,
@@ -46,21 +51,13 @@ macro_rules! register {
                 $crate::prelude::R1,
             > for $type
         {
-            type Backing = u8;
-
             const DEFAULT_DEVICE_ADDRESS: $crate::prelude::DeviceAddress7 =
                 $crate::prelude::DeviceAddress7::new($crate::DEFAULT_DEVICE_ADDRESS);
-            const REGISTER_ADDRESS: $crate::prelude::RegisterAddress8 =
-                $crate::prelude::RegisterAddress8::new(($addr).addr());
         }
 
         impl $crate::prelude::SPIRegister<$crate::prelude::RegisterAddress8, $crate::prelude::R1>
             for $type
         {
-            type Backing = u8;
-
-            const REGISTER_ADDRESS: $crate::prelude::RegisterAddress8 =
-                $crate::prelude::RegisterAddress8::new(($addr).addr());
         }
     };
 }
@@ -101,6 +98,7 @@ macro_rules! write_access {
     };
 }
 
+/// Implements a read-only register at `$addr`.
 macro_rules! readable_register {
     ($type:ident, $addr:expr) => {
         register!($type, $addr);
@@ -108,6 +106,7 @@ macro_rules! readable_register {
     };
 }
 
+/// Implements a read-write register at `$addr`.
 macro_rules! writable_register {
     ($type:ident, $addr:expr) => {
         register!($type, $addr);
@@ -119,6 +118,11 @@ macro_rules! writable_register {
 mod conversions;
 mod gyro;
 mod types;
+
+/// Doctests for the code examples in README.md (not part of the API).
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme_doctests {}
 
 pub use gyro::*;
 pub use types::*;

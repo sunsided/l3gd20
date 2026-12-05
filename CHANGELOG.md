@@ -5,6 +5,17 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- [**breaking**] Migrated to `hardware-registers` 0.5.0. `REGISTER_ADDRESS` and `Backing` now live
+  on `hardware_registers::Register<RegisterAddress8, R1>`, so generic code and tests that read
+  them need that trait in scope (it is not re-exported in the prelude, which exports this
+  crate's own `Register`). `I2CRegister` keeps only `DEFAULT_DEVICE_ADDRESS`.
+- The `into_bits` methods of the field enums, `RegisterAddress::addr`,
+  `FifoMode::try_from_bits` and `InvalidFifoMode::mode` are `#[must_use]`.
+- Releases use release-plz instead of cargo-release; CI runs the pedantic and
+  safety-critical lint profile of the driver family.
+
 ## [0.3.0] - 2026-11-15
 
 [0.3.0]: https://github.com/sunsided/l3gd20-registers/releases/tag/v0.3.0

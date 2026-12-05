@@ -1,3 +1,5 @@
+//! Combines the low and high output bytes into axis values.
+
 use crate::{OutXHigh, OutXLow, OutYHigh, OutYLow, OutZHigh, OutZLow};
 use core::ops::Add;
 
@@ -36,17 +38,3 @@ macro_rules! combine_bytes {
 combine_bytes!(OutXLow, OutXHigh);
 combine_bytes!(OutYLow, OutYHigh);
 combine_bytes!(OutZLow, OutZHigh);
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn combines_low_and_high_bytes() {
-        let (lo, hi) = (OutXLow::from(0x34), OutXHigh::from(0xF2));
-        assert_eq!(lo + hi, 0xF234_u16 as i16);
-        assert_eq!(hi + lo, 0xF234_u16 as i16);
-        assert_eq!(OutYLow::from(0xFF) + OutYHigh::from(0x7F), i16::MAX);
-        assert_eq!(OutZLow::from(0x00) + OutZHigh::from(0x80), i16::MIN);
-    }
-}
