@@ -167,7 +167,7 @@ checksum = "f6b7a0672de33183ac8ab7ba2c3be881a8e35cada29636a08f3bc76680085188"
 
 [[package]]
 name = "l3gd20-ng"
-version = "0.3.0"
+version = "0.2.0"
 dependencies = [
  "defmt",
  "embassy-futures",
@@ -181,7 +181,7 @@ dependencies = [
 
 [[package]]
 name = "l3gd20-registers"
-version = "0.3.1"
+version = "0.3.0"
 dependencies = [
  "bitfield-struct",
  "defmt",

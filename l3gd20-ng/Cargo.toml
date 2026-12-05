@@ -1,6 +1,6 @@
 [package]
 name = "l3gd20-ng"
-version = "0.3.0"
+version = "0.2.0"
 description = "A platform agnostic SPI driver to interface with the L3GD20 gyroscope"
 categories = ["embedded", "hardware-support", "no-std"]
 keywords = ["embedded-hal-driver", "gyroscope", "MEMS", "IMU", "l3gd20"]
