@@ -26,7 +26,8 @@ summary: Crate metadata, a version for each crate, deny policy, release-plz and 
 - release-plz runs in git-only mode. It creates the tags and the GitHub Releases.
   `release.yml` publishes the crate of each tag in the `crates-io` environment. It uses
   trusted publishing (`id-token: write`, no `CARGO_REGISTRY_TOKEN`). Keep this setup.
-- The imperative verb in each commit subject sets only the bump (`release-plz.toml`). In
+- Subject verbs do not set the bump (`release-plz.toml`): semver_check finds API breaks, and a
+  `BREAKING CHANGE:` line in the commit body marks a behavior break. In
   0.x, an addition is a patch bump and a breaking change is a minor bump. A
   `custom_major_increment_regex` on a 0.x crate is a bug. It moves the crate to 1.0.0. If a
   subject hides a breaking change behind "Update ...", the bump is too small. Flag it.
